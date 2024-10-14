@@ -88,13 +88,13 @@ Fitting the PCA once per scene matters: every view is projected onto the same ba
 3DGS computes a pixel colour by alpha-compositing the depth-sorted Gaussians that cover it:
 
 ```math
-C(p) = \sum_{i} c_i \, \alpha_i \prod_{j<i} (1-\alpha_j)
+C(p) = \sum_{i} c_i \, \alpha_i \prod_{j \lt i} (1-\alpha_j)
 ```
 
 The same sum is valid for any per-Gaussian quantity. Replacing the colour $c_i$ with a feature vector $f_i$ yields a rendered feature map
 
 ```math
-F(p) = \sum_{i} f_i \, \alpha_i \prod_{j<i} (1-\alpha_j)
+F(p) = \sum_{i} f_i \, \alpha_i \prod_{j \lt i} (1-\alpha_j)
 ```
 
 that can be compared with the DINO map of that view. The official CUDA rasteriser, however, is hard-wired to three output channels. Rather than rewrite it, this project stores the feature as four 3-channel groups per Gaussian and passes one group at a time through the rasteriser's `colors_precomp` input ([`gaussian_renderer/__init__.py`](sequential-training/gaussian_renderer/__init__.py)). The rasteriser believes it is rendering RGB; the gradients it returns are gradients of the feature loss.
