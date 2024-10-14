@@ -10,7 +10,7 @@ from torchvision.datasets import DatasetFolder, ImageFolder, VisionDataset
 from torchvision.datasets.folder import default_loader, IMG_EXTENSIONS, has_file_allowed_extension
 import matplotlib.pyplot as plt
 
-from .lib.baselines import DINO, get_model
+from lib.baselines import DINO, get_model
 from sklearn.decomposition import PCA
 
 MEAN = [0.485, 0.456, 0.406]
