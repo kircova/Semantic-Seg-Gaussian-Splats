@@ -87,11 +87,15 @@ Fitting the PCA once per scene matters: every view is projected onto the same ba
 
 3DGS computes a pixel colour by alpha-compositing the depth-sorted Gaussians that cover it:
 
-$$C(p) = \sum_{i} c_i \, \alpha_i \prod_{j<i} (1-\alpha_j)$$
+```math
+C(p) = \sum_{i} c_i \, \alpha_i \prod_{j<i} (1-\alpha_j)
+```
 
 The same sum is valid for any per-Gaussian quantity. Replacing the colour $c_i$ with a feature vector $f_i$ yields a rendered feature map
 
-$$F(p) = \sum_{i} f_i \, \alpha_i \prod_{j<i} (1-\alpha_j)$$
+```math
+F(p) = \sum_{i} f_i \, \alpha_i \prod_{j<i} (1-\alpha_j)
+```
 
 that can be compared with the DINO map of that view. The official CUDA rasteriser, however, is hard-wired to three output channels. Rather than rewrite it, this project stores the feature as four 3-channel groups per Gaussian and passes one group at a time through the rasteriser's `colors_precomp` input ([`gaussian_renderer/__init__.py`](sequential-training/gaussian_renderer/__init__.py)). The rasteriser believes it is rendering RGB; the gradients it returns are gradients of the feature loss.
 
@@ -109,7 +113,9 @@ Training is a fixed 25,000-iteration schedule ([`train.py`](sequential-training/
 
 At iteration 10,000 every geometry and appearance parameter has `requires_grad` switched off, so the semantic phase cannot move, resize or recolour a Gaussian. It only writes into the feature slots. Both phases use the standard 3DGS objective, applied to whichever signal is being rendered:
 
-$$\mathcal{L} = (1-\lambda)\,\lVert \hat{I} - I \rVert_1 + \lambda\,\bigl(1-\mathrm{SSIM}(\hat{I}, I)\bigr), \qquad \lambda = 0.2$$
+```math
+\mathcal{L} = (1-\lambda)\,\lVert \hat{I} - I \rVert_1 + \lambda\,\bigl(1-\mathrm{SSIM}(\hat{I}, I)\bigr), \qquad \lambda = 0.2
+```
 
 The low-resolution DINO maps are bilinearly upsampled to the training resolution to serve as targets.
 
